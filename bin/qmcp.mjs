@@ -20,6 +20,7 @@ import {
 } from '../lib/core.mjs';
 import { rpcHandshake } from '../lib/mcp.mjs';
 import { TARGETS, exportAll } from '../lib/exporters.mjs';
+import { TARGETS_REGISTRY } from '../lib/targets.mjs';
 import { probeAll, summarize, writeHealth } from '../lib/health.mjs';
 import { CATALOG_PATH } from '../lib/core.mjs';
 import { writeFileSync } from 'node:fs';
@@ -40,8 +41,9 @@ const HELP = `qmcp — Qoder / QBot 的 MCP 目录工具
   qmcp doctor <id> [--timeout <ms>]              本地跑一次 MCP 握手
   qmcp health [--ids a,b] [--timeout <ms>] [--write]
                                                 全量体检，写 catalog/health.json
-  qmcp export --target <qoder|cursor|claude|grok|trae> [--ids a,b] [--out <path>]
+  qmcp export --target <qoder|cursor|claude|grok|trae|...> [--ids a,b] [--out <path>]
                                                 导出目标端配置（默认打印）
+  qmcp targets                                  列出支持的目标端与配置文件位置
   qmcp validate                                  校验 catalog/servers.json
 
 示例：
@@ -132,6 +134,17 @@ async function main() {
     let list = cat.servers;
     if (args.flags.category) list = list.filter((s) => s.category === args.flags.category);
     return printList(cat, list, args.flags.json);
+  }
+
+  if (args.cmd === 'targets') {
+    console.log(C.dim(`共支持 ${TARGETS_REGISTRY.length} 个目标端：\n`));
+    for (const t of TARGETS_REGISTRY) {
+      console.log(`${C.cyan(t.id.padEnd(8))} ${C.bold(t.name)}`);
+      console.log(`  ${C.dim('配置')} ${t.configPath}`);
+      console.log(`  ${C.dim('注意')} ${t.note}`);
+      console.log(`  ${C.dim('文档')} ${t.docs}`);
+    }
+    return;
   }
 
   if (args.cmd === 'validate') {

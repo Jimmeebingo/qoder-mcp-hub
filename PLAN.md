@@ -135,6 +135,12 @@ v1.0 = 下面五件全部成立，缺一条都不算完成：
 **TRAE / TRAE 宝（`--target trae`）**：同样去掉 `type`，额外去掉 `cwd`；`command` 含空格时返回 warning
 （官方限制：command 不允许含空格，仅支持 `${workspaceFolder}` 变量）。这条限制写进告警而不是静默产出坏配置。
 
+**目标端由注册表驱动**（`lib/targets.mjs`）：每端一行数据（id / 名称 / 配置路径 / dropType / dropCwd /
+noSpaceCommand / placeholder / 文档 / 提醒），导出逻辑只有一份。**加一个客户端 = 加一行 + 一条测试**，
+不需要动 `lib/exporters.mjs`。当前覆盖 8 个：qoder / trae / grok / cursor / claude / gemini / cline / kiro。
+未纳入的（如 Windsurf 的远程字段叫 `serverUrl`、VS Code 的键叫 `servers`、Codex CLI 是 TOML）需要额外适配，
+验证过文档再加，不许猜。
+
 ---
 
 ## 6. 质量门（CI 必须全绿才算合并）

@@ -17,6 +17,7 @@ import {
 } from '../lib/core.mjs';
 import { buildSpawnInvocation, rpcHandshake } from '../lib/mcp.mjs';
 import { exportAll, exportEntry } from '../lib/exporters.mjs';
+import { TARGETS_REGISTRY } from '../lib/targets.mjs';
 import {
   needsCredentials,
   probeAll,
@@ -239,6 +240,28 @@ await ok('export：trae 去掉 type 与 cwd，并对含空格的 command 告警'
   );
   assert.equal(spaced.warnings.length, 1);
   assert.match(spaced.warnings[0], /不能包含空格/);
+});
+
+await ok('目标端注册表完整且字段齐全', () => {
+  const ids = TARGETS_REGISTRY.map((t) => t.id);
+  for (const need of ['qoder', 'trae', 'grok', 'cursor', 'claude', 'gemini', 'cline', 'kiro']) {
+    assert.ok(ids.includes(need), `缺目标端 ${need}`);
+  }
+  for (const t of TARGETS_REGISTRY) {
+    for (const f of ['id', 'name', 'configPath', 'docs', 'note']) {
+      assert.ok(t[f], `${t.id} 缺字段 ${f}`);
+    }
+    assert.equal(typeof t.dropType, 'boolean', `${t.id} dropType 必须是布尔`);
+  }
+});
+
+await ok('export：gemini / kiro 同样去掉 type，qoder 保留', () => {
+  for (const target of ['gemini', 'kiro', 'cline']) {
+    const r = exportEntry(get('context7'), {}, target);
+    assert.ok(!('type' in r.cfg), `${target} 不该有 type`);
+    assert.equal(r.cfg.url, 'https://mcp.context7.com/mcp');
+  }
+  assert.equal(exportEntry(get('context7'), {}, 'qoder').cfg.type, 'http');
 });
 
 await ok('exportAll 只导指定 id', () => {
