@@ -20,8 +20,13 @@ const HEALTH_BEGIN = '<!-- BEGIN:HEALTH -->';
 const HEALTH_END = '<!-- END:HEALTH -->';
 
 const ICON = { qoder: '🟢', smoke: '🟡', listed: '⚪' };
-const H_ICON = { ok: '✅', fail: '❌', skipped: '➖' };
 const TRANSPORT_LABEL = { http: '远程 HTTP', sse: '远程 SSE', stdio: '本地 stdio' };
+const STATUS_LABEL = { ok: '✅ 通过', fail: '❌ 失败', skipped: '➖ 待登录' };
+const STATUS_RANK = { ok: 0, skipped: 1, fail: 2 };
+const REASON_LABEL = {
+  'need credentials': '需填 API Key / Token',
+  'need oauth login': '需 OAuth 登录',
+};
 
 const esc = (s = '') => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
@@ -34,6 +39,13 @@ function needs(entry) {
     return entry.headers && Object.keys(entry.headers).length ? 'API Key' : 'OAuth 登录';
   }
   return '—';
+}
+
+function authLabel(entry) {
+  if (entry.auth === 'oauth') return 'OAuth';
+  if (entry.auth === 'apikey') return 'API Key';
+  const required = (entry.env || []).some((e) => e.required);
+  return required ? 'API Key' : '免认证';
 }
 
 function buildCatalog(cat) {
@@ -69,10 +81,10 @@ function buildCatalog(cat) {
   return lines.join('\n');
 }
 
+const EMPTY_HEALTH = '尚未运行体检。CI 每周自动跑一次；本地可执行 `node bin/qmcp.mjs health --write`。\n';
+
 function buildHealth(cat) {
-  if (!existsSync(HEALTH)) {
-    return '尚未运行体检。CI 每周自动跑一次；本地可执行 `node bin/qmcp.mjs health --write`。\n';
-  }
+  if (!existsSync(HEALTH)) return EMPTY_HEALTH;
   let h;
   try {
     h = JSON.parse(readFileSync(HEALTH, 'utf8'));
@@ -80,35 +92,51 @@ function buildHealth(cat) {
     return '`catalog/health.json` 解析失败，已跳过体检区块。\n';
   }
   const s = h.summary || {};
-  if (!h.updatedAt || !s.total) {
-    return '尚未运行体检。CI 每周自动跑一次；本地可执行 `node bin/qmcp.mjs health --write`。\n';
-  }
+  if (!h.updatedAt || !s.total) return EMPTY_HEALTH;
+
   const at = (h.updatedAt || '').slice(0, 16).replace('T', ' ');
-  const lines = [
-    `最近一次体检：**${at || '未知时间'}** — ✅ 通过 ${s.ok ?? 0} · ❌ 失败 ${s.fail ?? 0} · ➖ 需密钥跳过 ${
-      s.skipped ?? 0
-    }（共 ${s.total ?? 0}）`,
-    '',
-    '| 条目 | 结果 | 说明 |',
-    '| --- | --- | --- |',
-  ];
   const entries = h.entries || {};
-  let unchecked = 0;
+  const rows = [];
   for (const e of cat.servers) {
     const r = entries[e.id];
-    if (!r) {
-      unchecked++;
-      continue;
-    }
+    if (r) rows.push({ e, r });
+  }
+  // 先按状态（通过 → 待登录 → 失败），同状态按响应时间从快到慢
+  rows.sort(
+    (a, b) =>
+      (STATUS_RANK[a.r.status] ?? 9) - (STATUS_RANK[b.r.status] ?? 9) ||
+      (a.r.ms ?? Number.MAX_SAFE_INTEGER) - (b.r.ms ?? Number.MAX_SAFE_INTEGER),
+  );
+
+  const lines = [
+    `最近一次体检：**${at}** — ✅ 通过 ${s.ok ?? 0} · ❌ 失败 ${s.fail ?? 0} · ➖ 需登录/密钥跳过 ${
+      s.skipped ?? 0
+    }（探了 ${s.total ?? 0} 条）`,
+    '',
+    '| MCP 服务器 | 传输 | 状态 | 响应 | 认证 | 说明 |',
+    '| --- | --- | --- | --- | --- | --- |',
+  ];
+  for (const { e, r } of rows) {
+    const ms = r.ms != null ? `${r.ms}ms` : '—';
     const detail =
       r.status === 'ok'
         ? r.tools && r.tools.length
-          ? `${r.tools.length} 个工具 · ${r.ms}ms`
-          : `${r.note || '握手通过'} · ${r.ms}ms`
-        : r.reason || '';
-    lines.push(`| \`${e.id}\` | ${H_ICON[r.status] || '—'} ${r.status} | ${esc(String(detail).slice(0, 120))} |`);
+          ? `${r.tools.length} 个工具`
+          : r.note || '握手通过'
+        : REASON_LABEL[r.reason] || r.reason || '';
+    lines.push(
+      `| **${esc(e.name)}**<br>\`${e.id}\` | ${
+        e.transport === 'stdio' ? '本地' : '远程'
+      } | ${STATUS_LABEL[r.status] || r.status} | ${ms} | ${authLabel(e)} | ${esc(String(detail).slice(0, 90))} |`,
+    );
   }
-  if (unchecked) lines.push('', `其余 ${unchecked} 条本次未体检（需要本机装 npx / uv，或等 CI 周跑）。`);
+  const notProbed = cat.servers.length - rows.length;
+  if (notProbed) {
+    lines.push(
+      '',
+      `其余 ${notProbed} 条本次未体检（本地服务器要本机有 npx / uv 才能测，或等 CI 周跑）。`,
+    );
+  }
   lines.push('');
   return lines.join('\n');
 }

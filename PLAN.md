@@ -111,6 +111,8 @@ v1.0 = 下面五件全部成立，缺一条都不算完成：
 
 规则：
 - 有 `required` 变量或 `auth: "oauth"` 且未登录 → `skipped`（reason: `need credentials` / `need oauth login`），**不算失败**。
+- README 展示规则：按状态排序（通过 → 待登录 → 失败），同状态按响应时间升序；列包含
+  `传输 / 状态 / 响应 / 认证 / 说明`，让读者一眼判断「哪条能现在就用、多快、要不要登录」。
 - 探活范围：
   - 本地 `stdio`：`initialize` + `tools/list`，拿到工具名即断开；
   - 远程 `http/sse`：只做 `initialize`，尽量从响应里读 `serverInfo`。

@@ -39,8 +39,8 @@ const HELP = `qmcp — Qoder / QBot 的 MCP 目录工具
                      [--allow-placeholder] [--force]
                                                 接入（默认只打印）
   qmcp doctor <id> [--timeout <ms>]              本地跑一次 MCP 握手
-  qmcp health [--ids a,b] [--timeout <ms>] [--write]
-                                                全量体检，写 catalog/health.json
+  qmcp health [--ids a,b] [--remote] [--timeout <ms>] [--write]
+                                                全量体检，写 catalog/health.json（--remote 只测远程）
   qmcp export --target <qoder|cursor|claude|grok|trae|...> [--ids a,b] [--out <path>]
                                                 导出目标端配置（默认打印）
   qmcp targets                                  列出支持的目标端与配置文件位置
@@ -105,7 +105,7 @@ function parseArgs(argv) {
   const out = { cmd, positional: [], flags: {}, sets: {} };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
-    if (['--write', '--json', '--force', '--allow-placeholder', '--help'].includes(a)) {
+    if (['--write', '--json', '--force', '--allow-placeholder', '--help', '--remote'].includes(a)) {
       out.flags[a.slice(2)] = true;
     } else if (['--scope', '--name', '--category', '--timeout', '--ids', '--target', '--out'].includes(a)) {
       out.flags[a.slice(2)] = rest[++i];
@@ -161,10 +161,13 @@ async function main() {
       ? String(args.flags.ids).split(',').map((s) => s.trim()).filter(Boolean)
       : null;
     const timeout = Number(args.flags.timeout || 8000);
-    console.log(
-      C.dim(`# 体检 ${ids ? `${ids.length} 条` : `全部 ${cat.servers.length} 条`}，单条超时 ${timeout}ms`),
-    );
-    const results = await probeAll(cat, { ids, timeout });
+    const scope = ids
+      ? `${ids.length} 条`
+      : args.flags.remote
+        ? '远程条目'
+        : `全部 ${cat.servers.length} 条`;
+    console.log(C.dim(`# 体检 ${scope}，单条超时 ${timeout}ms`));
+    const results = await probeAll(cat, { ids, timeout, onlyRemote: !!args.flags.remote });
     for (const r of results) {
       const icon = r.status === 'ok' ? C.green('✓') : r.status === 'skipped' ? C.yellow('-') : C.red('✗');
       const extra =
