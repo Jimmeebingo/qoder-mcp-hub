@@ -5,7 +5,8 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: '0 2 * * 1' # 每周一 02:00 UTC 全量体检
+    - cron: '0 2 * * 1' # 每周一 02:00 UTC 跑一次远程体检心跳
+  workflow_dispatch: # 也可在 Actions 页手动点一下，立刻刷新体检表
 
 jobs:
   check:
@@ -27,8 +28,8 @@ jobs:
         run: node scripts/render-readme.mjs --check
 
   health:
-    # 只有周更定时任务才跑；结果自动提交回 main
-    if: github.event_name == 'schedule'
+    # 定时任务或手动触发才跑；结果自动提交回 main
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -51,5 +52,5 @@ jobs:
           git config user.name "qmcp-health-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog/health.json README.md
-          git diff --cached --quiet || git commit -m "chore(health): 每周自动体检"
+          git diff --cached --quiet || git commit -m "chore(health): 自动体检（远程）"
           git push
