@@ -39,8 +39,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: 全量体检
-        run: node bin/qmcp.mjs health --write
+      - name: 远程条目体检（快、稳定，不依赖本地 npx/uv）
+        run: node bin/qmcp.mjs health --remote --write --timeout 10000
         continue-on-error: true
 
       - name: 重新生成体检区块

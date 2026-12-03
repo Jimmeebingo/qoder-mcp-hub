@@ -322,9 +322,12 @@ await ok('health --write 只写 health.json，不动 servers.json', () => {
   const p = writeHealth(
     [{ id: 'x', status: 'ok', at: '2026-12-03T00:00:00.000Z', ms: 1, tools: [], note: '' }],
     tmpCat,
+    { scope: 'remote' },
   );
   assert.ok(p.endsWith('health.json'));
-  assert.equal(JSON.parse(readFileSync(p, 'utf8')).summary.ok, 1);
+  const doc = JSON.parse(readFileSync(p, 'utf8'));
+  assert.equal(doc.summary.ok, 1);
+  assert.equal(doc.scope, 'remote');
   assert.equal(readFileSync(orig, 'utf8'), before, 'servers.json 被改动了');
 });
 

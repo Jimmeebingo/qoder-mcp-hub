@@ -181,7 +181,10 @@ async function main() {
     const s = summarize(results);
     console.log(`\n体检：ok ${s.ok} · fail ${s.fail} · skipped ${s.skipped}（共 ${s.total}）`);
     if (args.flags.write) {
-      console.log(C.green(`✓ 已写 ${writeHealth(results, CATALOG_PATH)}`));
+      const p = writeHealth(results, CATALOG_PATH, {
+        scope: args.flags.remote ? 'remote' : 'all',
+      });
+      console.log(C.green(`✓ 已写 ${p}`));
     }
     if (s.fail > 0) process.exitCode = 1;
     return;

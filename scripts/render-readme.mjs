@@ -95,6 +95,7 @@ function buildHealth(cat) {
   if (!h.updatedAt || !s.total) return EMPTY_HEALTH;
 
   const at = (h.updatedAt || '').slice(0, 16).replace('T', ' ');
+  const scopeLabel = h.scope === 'remote' ? '（远程条目）' : '（全部）';
   const entries = h.entries || {};
   const rows = [];
   for (const e of cat.servers) {
@@ -109,7 +110,7 @@ function buildHealth(cat) {
   );
 
   const lines = [
-    `最近一次体检：**${at}** — ✅ 通过 ${s.ok ?? 0} · ❌ 失败 ${s.fail ?? 0} · ➖ 需登录/密钥跳过 ${
+    `最近一次体检${scopeLabel}：**${at}** — ✅ 通过 ${s.ok ?? 0} · ❌ 失败 ${s.fail ?? 0} · ➖ 需登录/密钥跳过 ${
       s.skipped ?? 0
     }（探了 ${s.total ?? 0} 条）`,
     '',
@@ -134,7 +135,9 @@ function buildHealth(cat) {
   if (notProbed) {
     lines.push(
       '',
-      `其余 ${notProbed} 条本次未体检（本地服务器要本机有 npx / uv 才能测，或等 CI 周跑）。`,
+      h.scope === 'remote'
+        ? `其余 ${notProbed} 条是本地 stdio 服务器，不在本表的体检范围——它们在各自的机器上用 \`qmcp doctor <id>\` 单条验证。`
+        : `其余 ${notProbed} 条本次未体检（本地服务器要本机有 npx / uv 才能测，或等 CI 周跑）。`,
     );
   }
   lines.push('');

@@ -102,6 +102,7 @@ v1.0 = 下面五件全部成立，缺一条都不算完成：
 {
   "schemaVersion": 1,
   "updatedAt": "ISO8601",
+  "scope": "remote | all",
   "summary": { "ok": 5, "fail": 1, "skipped": 7, "total": 13 },
   "entries": {
     "context7": { "status": "ok | fail | skipped", "at": "ISO8601", "ms": 812, "tools": ["..."], "note": "server v1.2.3", "reason": "need credentials" }
@@ -118,6 +119,10 @@ v1.0 = 下面五件全部成立，缺一条都不算完成：
   - 远程 `http/sse`：只做 `initialize`，尽量从响应里读 `serverInfo`。
     **不引入会话状态**（不传 `mcp-session-id`、不做二次请求），避免把「需要协商」误判成「挂了」。
 - 全量体检失败数 > 0 时，CI job 标记失败但不阻塞 `main`（周检性质）；README 显示红块。
+- **CI 周任务只跑 `--remote`**（约 15 秒，不依赖 runner 上有 npx/uv，结果稳定可复现）；
+  本地 stdio 条目由贡献者在各自机器上用 `qmcp doctor <id>` 单条验证，不纳入自动体检。
+- `health.json` 是**整体覆盖写**，`scope` 字段标明本次覆盖范围（`remote` / `all`），
+  避免读者误以为"本地条目也被测过"。
 
 ---
 

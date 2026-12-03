@@ -154,14 +154,14 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 它只记录**探活结果**，不会改动人工判定的验证等级——机器说"活着"和"值得用"是两回事。
 
 <!-- BEGIN:HEALTH -->
-最近一次体检：**2026-12-03 17:45** — ✅ 通过 4 · ❌ 失败 0 · ➖ 需登录/密钥跳过 8（探了 12 条）
+最近一次体检（远程条目）：**2026-12-03 17:47** — ✅ 通过 4 · ❌ 失败 0 · ➖ 需登录/密钥跳过 8（探了 12 条）
 
 | MCP 服务器 | 传输 | 状态 | 响应 | 认证 | 说明 |
 | --- | --- | --- | --- | --- | --- |
-| **Cloudflare Docs**<br>`cloudflare-docs` | 远程 | ✅ 通过 | 426ms | 免认证 | HTTP 200 · 223 bytes |
-| **grep.app**<br>`grep-app` | 远程 | ✅ 通过 | 806ms | 免认证 | HTTP 200 · 209 bytes |
-| **DeepWiki**<br>`deepwiki` | 远程 | ✅ 通过 | 843ms | 免认证 | HTTP 200 · 4083 bytes |
-| **Context7**<br>`context7` | 远程 | ✅ 通过 | 1055ms | 免认证 | HTTP 200 · 1433 bytes |
+| **Cloudflare Docs**<br>`cloudflare-docs` | 远程 | ✅ 通过 | 341ms | 免认证 | HTTP 200 · 223 bytes |
+| **grep.app**<br>`grep-app` | 远程 | ✅ 通过 | 662ms | 免认证 | HTTP 200 · 209 bytes |
+| **DeepWiki**<br>`deepwiki` | 远程 | ✅ 通过 | 791ms | 免认证 | HTTP 200 · 4083 bytes |
+| **Context7**<br>`context7` | 远程 | ✅ 通过 | 1239ms | 免认证 | HTTP 200 · 1433 bytes |
 | **Scrapeless**<br>`scrapeless` | 远程 | ➖ 待登录 | — | API Key | 需填 API Key / Token |
 | **GitHub MCP**<br>`github` | 远程 | ➖ 待登录 | — | API Key | 需填 API Key / Token |
 | **Linear**<br>`linear` | 远程 | ➖ 待登录 | — | OAuth | 需 OAuth 登录 |
@@ -171,7 +171,7 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 | **Stripe**<br>`stripe` | 远程 | ➖ 待登录 | — | OAuth | 需 OAuth 登录 |
 | **Supabase**<br>`supabase` | 远程 | ➖ 待登录 | — | OAuth | 需 OAuth 登录 |
 
-其余 18 条本次未体检（本地服务器要本机有 npx / uv 才能测，或等 CI 周跑）。
+其余 18 条是本地 stdio 服务器，不在本表的体检范围——它们在各自的机器上用 `qmcp doctor <id>` 单条验证。
 <!-- END:HEALTH -->
 
 
