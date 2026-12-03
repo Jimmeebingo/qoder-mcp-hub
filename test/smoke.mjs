@@ -212,6 +212,35 @@ await ok('export：未知目标端报错', () => {
   assert.throws(() => exportEntry(get('context7'), {}, 'windsurf'), /未知目标端/);
 });
 
+await ok('export：trae 去掉 type 与 cwd，并对含空格的 command 告警', () => {
+  const remote = exportEntry(get('context7'), {}, 'trae');
+  assert.equal(remote.cfg.url, 'https://mcp.context7.com/mcp');
+  assert.ok(!('type' in remote.cfg), 'trae 不该有 type');
+
+  const stdio = exportEntry(get('playwright'), {}, 'trae');
+  assert.equal(stdio.cfg.command, 'npx');
+  assert.ok(!('cwd' in stdio.cfg));
+
+  const spaced = exportEntry(
+    {
+      id: 'x',
+      name: 'X',
+      category: 'dev',
+      summary: '',
+      transport: 'stdio',
+      command: 'C:\\Program Files\\nodejs\\node.exe',
+      args: ['a.js'],
+      risk: 'low',
+      verified: 'listed',
+      checkedAt: '2026-12-03',
+    },
+    {},
+    'trae',
+  );
+  assert.equal(spaced.warnings.length, 1);
+  assert.match(spaced.warnings[0], /不能包含空格/);
+});
+
 await ok('exportAll 只导指定 id', () => {
   const r = exportAll(cat, { target: 'qoder', ids: ['context7', 'git'] });
   assert.deepEqual(Object.keys(r.mcpServers).sort(), ['context7', 'git']);

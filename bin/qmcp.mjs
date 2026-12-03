@@ -40,7 +40,7 @@ const HELP = `qmcp — Qoder / QBot 的 MCP 目录工具
   qmcp doctor <id> [--timeout <ms>]              本地跑一次 MCP 握手
   qmcp health [--ids a,b] [--timeout <ms>] [--write]
                                                 全量体检，写 catalog/health.json
-  qmcp export --target <cursor|claude|qoder|grok> [--ids a,b] [--out <path>]
+  qmcp export --target <qoder|cursor|claude|grok|trae> [--ids a,b] [--out <path>]
                                                 导出目标端配置（默认打印）
   qmcp validate                                  校验 catalog/servers.json
 
@@ -179,7 +179,12 @@ async function main() {
     const ids = args.flags.ids
       ? String(args.flags.ids).split(',').map((s) => s.trim()).filter(Boolean)
       : null;
-    const { mcpServers, missing, count } = exportAll(cat, { target, ids, vars: { ...args.sets } });
+    const { mcpServers, missing, warnings, count } = exportAll(cat, {
+      target,
+      ids,
+      vars: { ...args.sets },
+    });
+    for (const w of warnings) console.error(C.yellow(`# ⚠ ${w.id}: ${w.msg}`));
     for (const m of missing) {
       console.error(C.yellow(`# ⚠ ${m.id} 缺 ${m.vars.join(', ')}，字段留空，请自行补`));
     }

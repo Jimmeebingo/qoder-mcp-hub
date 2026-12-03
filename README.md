@@ -174,6 +174,21 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 
 我们宁可标 ⚪，也不假装验过。**任何一条你能跑通 doctor / 真机调用，欢迎 PR 把它提成 🟡 / 🟢。**
 
+## 多端：一份目录，五个客户端
+
+`qmcp export --target <qoder|cursor|claude|grok|trae>` 把同一条目翻译成对应客户端的配置形态。
+内容（哪 30 个值得装、现在还活不活着）只有一份，各端的差异只是序列化。
+
+| 目标端 | 配置文件 | 与 Qoder 的差异 |
+| --- | --- | --- |
+| Qoder / QBot | `~/.qoder/settings.json`（或项目 `.qoder/`） | 基准形态：**远程必须写 `type`** |
+| TRAE / TRAE 宝 | 项目 `.trae/mcp.json`（需在设置里开「项目级 MCP」），或 设置 → MCP 手动添加 | 没有 `type`、没有 `cwd`；**`command` 不能含空格**；变量只支持 `${workspaceFolder}` |
+| Grok Bot | 团队插件 `mcp.json` | 密钥写成 `${VAR}` 占位，由管理员在后台填 |
+| Cursor / Claude Code | `.cursor/mcp.json` / `.mcp.json` | 远程不写 `type`，其余同 Qoder |
+
+「command 不能含空格」是 TRAE 官方文档写死的限制，所以 `qmcp export --target trae` 会**主动告警**，
+不会静默给你一份跑不起来的配置。
+
 ## 在 Qoder 里配 MCP，你需要知道这几件事
 
 摘自 [Qoder CLI 官方文档](https://docs.qoder.com/cli/mcp-reference.md)，加上踩坑后的注解：
