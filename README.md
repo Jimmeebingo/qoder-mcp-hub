@@ -22,17 +22,14 @@ Grok Bot 的「插件市场」本质上是继承 Cursor 的连接器目录，Cur
 ## 30 秒上手
 
 ```bash
-git clone https://github.com/Jimmeebingo/qoder-mcp-hub
-cd qoder-mcp-hub
-
-node bin/qmcp.mjs list                          # 看目录
-node bin/qmcp.mjs show scrapeless               # 看详情 + 配置片段
-node bin/qmcp.mjs doctor scrapeless             # 先握手，确认通不通
-node bin/qmcp.mjs add  scrapeless \
-  --set SCRAPELESS_API_KEY=sk-xxxx              # 只打印，不写文件
-node bin/qmcp.mjs add  scrapeless \
-  --set SCRAPELESS_API_KEY=sk-xxxx --write --scope user
+npx qoder-mcp-hub list
+npx qoder-mcp-hub show scrapeless
+npx qoder-mcp-hub doctor scrapeless
+npx qoder-mcp-hub add  scrapeless --set SCRAPELESS_API_KEY=sk-xxxx
+npx qoder-mcp-hub add  scrapeless --set SCRAPELESS_API_KEY=sk-xxxx --write
 ```
+
+不想用 npx：git clone 本仓库后把 npx qoder-mcp-hub 换成 node bin/qmcp.mjs，效果相同。
 
 写入后在 Qoder 会话里执行 `/mcp reload`（或重启 CLI）。
 
