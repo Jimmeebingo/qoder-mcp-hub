@@ -1,0 +1,907 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-03",
+  "note": "本文件是唯一事实来源。README 表格由 scripts/render-readme.mjs 生成，不要手改表格。",
+  "verifiedLegend": {
+    "qoder": "在 Qoder / QBot 里真实调用工具成功（附会话截图或 issue 链接）",
+    "smoke": "本机 `qmcp doctor` 握手通过并列出工具名",
+    "listed": "官方文档确认存在，尚未在本机实测"
+  },
+  "categories": [
+    {
+      "id": "docs",
+      "name": "文档与检索"
+    },
+    {
+      "id": "browser",
+      "name": "浏览器与抓取"
+    },
+    {
+      "id": "reasoning",
+      "name": "推理与规划"
+    },
+    {
+      "id": "files",
+      "name": "文件与记忆"
+    },
+    {
+      "id": "dev",
+      "name": "开发与仓库"
+    },
+    {
+      "id": "pm",
+      "name": "项目与协作"
+    },
+    {
+      "id": "devops",
+      "name": "运维与可观测"
+    },
+    {
+      "id": "data",
+      "name": "数据与存储"
+    },
+    {
+      "id": "design",
+      "name": "设计与前端"
+    },
+    {
+      "id": "biz",
+      "name": "商业与支付"
+    }
+  ],
+  "servers": [
+    {
+      "id": "context7",
+      "name": "Context7",
+      "vendor": "Upstash",
+      "category": "docs",
+      "summary": "把任意库/框架的最新版本文档按需注入上下文，压掉过时 API 幻觉。",
+      "transport": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "auth": "none",
+      "tools": [
+        "resolve-library-id",
+        "get-library-docs"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/upstash/context7",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "匿名可用；要更高配额按官方 README 在 headers 里加 CONTEXT7_API_KEY。本地版 npx -y @upstash/context7-mcp（registry 已确认 4.9.2）。"
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch",
+      "vendor": "MCP 官方参考实现",
+      "category": "docs",
+      "summary": "把一个 URL 抓成 Markdown 交给模型，读文档/长文最省 token 的一招。",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch"
+      ],
+      "tools": [
+        "fetch"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "需要本机有 uv（安装：curl -LsSf https://astral.sh/uv/install.sh | sh）。没有 uv 也可以换 npx 版社区实现，但包名要自己核。"
+    },
+    {
+      "id": "scrapeless",
+      "name": "Scrapeless",
+      "vendor": "Scrapeless",
+      "category": "browser",
+      "summary": "云端浏览器 + 抓取：页面转 Markdown / HTML / 截图、16 个 browser_* 操作、后台爬虫、Google 搜索与趋势。",
+      "transport": "http",
+      "url": "https://api.scrapeless.com/mcp",
+      "auth": "apikey",
+      "headers": {
+        "x-api-token": "{{SCRAPELESS_API_KEY}}"
+      },
+      "env": [
+        {
+          "name": "SCRAPELESS_API_KEY",
+          "required": true,
+          "hint": "控制台里的 API Key。注意头名必须是 x-api-token",
+          "url": "https://app.scrapeless.com"
+        }
+      ],
+      "tools": [
+        "scrape_markdown",
+        "scrape_html",
+        "scrape_screenshot",
+        "browser_create",
+        "browser_goto",
+        "browser_snapshot",
+        "crawl_start",
+        "crawl_result",
+        "google_search",
+        "google_trends",
+        "ai_scraper"
+      ],
+      "risk": "medium",
+      "docs": "https://docs.scrapeless.com/en/scraping-browser/integrations/browser-mcp/",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "最容易踩的坑：写成 Authorization: Bearer 会直接 401 Missing x-api-token header。按调用次数计费。"
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright MCP",
+      "vendor": "Microsoft",
+      "category": "browser",
+      "summary": "用无障碍树驱动真实浏览器：导航、点击、填表、截图，适合让 Agent 跑完整网页流程。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "tools": [
+        "browser_navigate",
+        "browser_click",
+        "browser_type",
+        "browser_snapshot",
+        "browser_take_screenshot"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/microsoft/playwright-mcp",
+      "license": "Apache-2.0",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @playwright/mcp 0.0.86 已确认存在。无 GUI 的云电脑上要加 --headless，并先跑一次 npx playwright install chromium 装依赖。"
+    },
+    {
+      "id": "chrome-devtools",
+      "name": "Chrome DevTools MCP",
+      "vendor": "Google",
+      "category": "browser",
+      "summary": "接上本地 Chrome：看控制台报错、抓网络请求、跑 Lighthouse 性能审计。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--headless=true",
+        "--isolated=true"
+      ],
+      "tools": [
+        "performance_start_trace",
+        "list_network_requests",
+        "list_console_messages",
+        "take_snapshot"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "license": "Apache-2.0",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm chrome-devtools-mcp 1.15.0 已确认存在。云电脑上务必保留 --headless；--isolated 用临时 profile，避免污染你的浏览器数据。"
+    },
+    {
+      "id": "sequential-thinking",
+      "name": "Sequential Thinking",
+      "vendor": "MCP 官方参考实现",
+      "category": "reasoning",
+      "summary": "强制模型把推理拆成有编号的步骤，可中途改方向、分支、回退。复杂重构/多人协作时兜底。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ],
+      "tools": [
+        "sequentialthinking"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @modelcontextprotocol/server-sequential-thinking 2.2.0 已确认存在。本身不访问网络，纯提示词脚手架。"
+    },
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "vendor": "MCP 官方参考实现",
+      "category": "files",
+      "summary": "把指定目录读写暴露给模型，带路径越界防护，适合让 QBot 管一个沙箱工作区。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "{{ROOT}}"
+      ],
+      "env": [
+        {
+          "name": "ROOT",
+          "required": true,
+          "hint": "允许访问的绝对目录，例如 /home/me/work 或 C:\\Users\\me\\work"
+        }
+      ],
+      "tools": [
+        "read_file",
+        "write_file",
+        "list_directory",
+        "search_files",
+        "move_file"
+      ],
+      "risk": "medium",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "只给最小必要的目录，别把 $HOME 或 / 塞进去。写权限最好像这样：先 dry-run 一次 add，确认 ROOT 对不对。"
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "vendor": "MCP 官方参考实现",
+      "category": "files",
+      "summary": "基于知识图谱的长期记忆：实体、关系、观察可跨会话累积，适合常驻的 QBot。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory"
+      ],
+      "tools": [
+        "create_entities",
+        "create_relations",
+        "search_nodes",
+        "read_graph"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "默认写到 MEMORY_FILE_PATH，云电脑上建议显式指定到持久卷，否则容器重建就丢了。"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "vendor": "MCP 官方参考实现",
+      "category": "dev",
+      "summary": "status / diff / log / commit / branch 这些高频 git 动作，省掉模型反复拼命令。",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-server-git",
+        "--repository={{REPO}}"
+      ],
+      "env": [
+        {
+          "name": "REPO",
+          "required": false,
+          "hint": "仓库绝对路径；留空则用当前工作目录"
+        }
+      ],
+      "tools": [
+        "git_status",
+        "git_diff",
+        "git_log",
+        "git_commit",
+        "git_create_branch"
+      ],
+      "risk": "medium",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/git",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "REPO 是可选的：不传就退化成 uvx mcp-server-git，用进程 cwd。涉及 commit 的工具建议配 alwaysAllow 白名单，别全放开。"
+    },
+    {
+      "id": "github",
+      "name": "GitHub MCP",
+      "vendor": "GitHub",
+      "category": "dev",
+      "summary": "仓库、Issue、PR、Actions 一套打通，做 PR 审查或让子 Agent 自己提 PR 时必备。",
+      "transport": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "auth": "apikey",
+      "headers": {
+        "Authorization": "Bearer {{GITHUB_PAT}}"
+      },
+      "env": [
+        {
+          "name": "GITHUB_PAT",
+          "required": true,
+          "hint": "细粒度 PAT，只勾选需要动的仓库和权限",
+          "url": "https://github.com/settings/tokens"
+        }
+      ],
+      "tools": [
+        "list_issues",
+        "create_pull_request",
+        "get_pull_request",
+        "search_code"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/github/github-mcp-server",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "高权限：PAT 等于你的仓库权限。端点以官方 README 为准（有过变更），接入后先用只读工具试跑。"
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "vendor": "Linear",
+      "category": "pm",
+      "summary": "把 issue、项目、周期读进上下文，让 Agent 按真实任务队列干活而不是你口述。",
+      "transport": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "auth": "oauth",
+      "tools": [
+        "list_issues",
+        "get_issue",
+        "create_issue",
+        "list_projects"
+      ],
+      "risk": "medium",
+      "docs": "https://linear.app/docs/mcp",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "走 OAuth：第一次调用会弹授权链接，浏览器点完回来重连即可。"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "vendor": "Notion",
+      "category": "pm",
+      "summary": "读写 Notion 页面与数据库，把团队 wiki 变成 Agent 的可查资料库。",
+      "transport": "http",
+      "url": "https://mcp.notion.com/mcp",
+      "auth": "oauth",
+      "tools": [
+        "search",
+        "fetch",
+        "create_page",
+        "update_page"
+      ],
+      "risk": "medium",
+      "docs": "https://developers.notion.com/docs/mcp",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "OAuth 授权时只能看到你主动分享给集成的那部分页面，这是好事，别全库授权。"
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "vendor": "Sentry",
+      "category": "devops",
+      "summary": "把线上报错的堆栈、影响面、关联 Issue 拉进上下文，修 bug 从「猜」变成「看」。",
+      "transport": "http",
+      "url": "https://mcp.sentry.dev/mcp",
+      "auth": "oauth",
+      "tools": [
+        "list_issues",
+        "get_issue_details",
+        "list_events"
+      ],
+      "risk": "medium",
+      "docs": "https://docs.sentry.io/product/sentry-mcp/",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "OAuth 登录。报错内容里可能夹带用户数据，团队场景注意合规。"
+    },
+    {
+      "id": "deepwiki",
+      "name": "DeepWiki",
+      "vendor": "Cognition",
+      "category": "docs",
+      "summary": "就任意公开 GitHub 仓库的架构、模块、用法直接问答，不用先 clone 再逐个读文件。",
+      "transport": "http",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "auth": "none",
+      "tools": [
+        "read_wiki_structure",
+        "read_wiki_contents",
+        "ask_question"
+      ],
+      "risk": "low",
+      "docs": "https://docs.devin.ai/work-with-devin/deepwiki-mcp",
+      "license": "商业服务",
+      "verified": "smoke",
+      "checkedAt": "2026-12-03",
+      "notes": "公开仓库免费。2026-12-03 本机对端点做 initialize 返回 200（SSE 帧）。"
+    },
+    {
+      "id": "grep-app",
+      "name": "grep.app",
+      "vendor": "grep.app",
+      "category": "docs",
+      "summary": "在百万级开源仓库里搜真实代码用法，比自己猜 API 形状靠谱得多。",
+      "transport": "http",
+      "url": "https://mcp.grep.app",
+      "auth": "none",
+      "tools": [
+        "searchGitHub"
+      ],
+      "risk": "low",
+      "docs": "https://grep.app",
+      "license": "商业服务",
+      "verified": "smoke",
+      "checkedAt": "2026-12-03",
+      "notes": "只读检索，不改任何仓库。2026-12-03 本机 initialize 返回 200（SSE 帧）。"
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "vendor": "Brave",
+      "category": "docs",
+      "summary": "把网页搜索和本地搜索交给模型，不依赖模型自己的知识截止时间。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-brave-search"
+      ],
+      "envVars": {
+        "BRAVE_API_KEY": "{{BRAVE_API_KEY}}"
+      },
+      "env": [
+        {
+          "name": "BRAVE_API_KEY",
+          "required": true,
+          "hint": "Brave Search API 订阅令牌（免费档每月有额度上限）",
+          "url": "https://api.search.brave.com/app/keys"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "brave_web_search",
+        "brave_local_search"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/brave-search",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @modelcontextprotocol/server-brave-search 0.6.2 已确认存在；调用按次计费。"
+    },
+    {
+      "id": "tavily",
+      "name": "Tavily",
+      "vendor": "Tavily",
+      "category": "docs",
+      "summary": "为 Agent 设计的搜索与网页抽取，一次调用直接给结构化结果，省掉二次抓取。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "tavily-mcp@latest"
+      ],
+      "envVars": {
+        "TAVILY_API_KEY": "{{TAVILY_API_KEY}}"
+      },
+      "env": [
+        {
+          "name": "TAVILY_API_KEY",
+          "required": true,
+          "hint": "Tavily 控制台的 API Key（tvly- 开头）",
+          "url": "https://app.tavily.com"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "tavily-search",
+        "tavily-extract"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/tavily-ai/tavily-mcp",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm tavily-mcp 0.2.22 已确认存在。免费档每月 1000 次，超了会直接报错。"
+    },
+    {
+      "id": "exa",
+      "name": "Exa",
+      "vendor": "Exa",
+      "category": "docs",
+      "summary": "语义搜索 + 代码上下文检索，适合找「和这段代码相似的真实实现」。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "exa-mcp-server"
+      ],
+      "envVars": {
+        "EXA_API_KEY": "{{EXA_API_KEY}}"
+      },
+      "env": [
+        {
+          "name": "EXA_API_KEY",
+          "required": true,
+          "hint": "Exa 控制台的 API Key",
+          "url": "https://dashboard.exa.ai"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "web_search_exa",
+        "get_code_context_exa",
+        "crawling_exa"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/exa-labs/exa-mcp-server",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm exa-mcp-server 3.5.1 已确认存在。"
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl",
+      "vendor": "Firecrawl",
+      "category": "browser",
+      "summary": "整站抓取 + 结构化抽取，把文档站或竞品页面变成干净的 Markdown 喂给模型。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "firecrawl-mcp"
+      ],
+      "envVars": {
+        "FIRECRAWL_API_KEY": "{{FIRECRAWL_API_KEY}}"
+      },
+      "env": [
+        {
+          "name": "FIRECRAWL_API_KEY",
+          "required": true,
+          "hint": "Firecrawl 控制台 API Key（fc- 开头）",
+          "url": "https://firecrawl.dev"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "firecrawl_scrape",
+        "firecrawl_crawl",
+        "firecrawl_search",
+        "firecrawl_extract"
+      ],
+      "risk": "medium",
+      "docs": "https://github.com/mendableai/firecrawl-mcp-server",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm firecrawl-mcp 3.42.0 已确认存在。按页计费，整站 crawl 很容易一把烧掉额度，先小范围试。"
+    },
+    {
+      "id": "browserbase",
+      "name": "Browserbase",
+      "vendor": "Browserbase",
+      "category": "browser",
+      "summary": "云端无头浏览器：不开本地 GUI、不装 Chrome 依赖，云电脑上也能跑真实浏览器自动化。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@browserbasehq/mcp"
+      ],
+      "envVars": {
+        "BROWSERBASE_API_KEY": "{{BROWSERBASE_API_KEY}}",
+        "BROWSERBASE_PROJECT_ID": "{{BROWSERBASE_PROJECT_ID}}"
+      },
+      "env": [
+        {
+          "name": "BROWSERBASE_API_KEY",
+          "required": true,
+          "hint": "Browserbase 控制台 API Key",
+          "url": "https://www.browserbase.com"
+        },
+        {
+          "name": "BROWSERBASE_PROJECT_ID",
+          "required": true,
+          "hint": "项目 ID，和控制台里的项目对应"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "browserbase_session_create",
+        "browserbase_session_close",
+        "browserbase_stagehand_act"
+      ],
+      "risk": "medium",
+      "docs": "https://github.com/browserbase/mcp-server-browserbase",
+      "license": "Apache-2.0",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @browserbasehq/mcp 3.0.0 已确认存在。无 GUI 云电脑上比 playwright 更省事，但按会话分钟计费。"
+    },
+    {
+      "id": "magic",
+      "name": "21st.dev Magic",
+      "vendor": "21st.dev",
+      "category": "design",
+      "summary": "按描述直接生成可用的 React/Tailwind 组件与落地页片段，省掉从零写 UI。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@21st-dev/magic@latest"
+      ],
+      "envVars": {
+        "API_KEY": "{{API_KEY}}"
+      },
+      "env": [
+        {
+          "name": "API_KEY",
+          "required": true,
+          "hint": "21st.dev 控制台的 API Key（环境变量名就叫 API_KEY）",
+          "url": "https://21st.dev/magic/console"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "21st_magic_component_builder",
+        "21st_magic_component_inspiration",
+        "logo_search"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/21st-dev/magic-mcp",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @21st-dev/magic 0.2.3 已确认存在。注意它的环境变量名就是 API_KEY，容易和别的条目撞名，建议用 --name 改个别名。"
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "vendor": "Figma",
+      "category": "design",
+      "summary": "读设计稿的图层、变量和代码片段，让实现和设计稿对齐而不是靠截图猜。",
+      "transport": "http",
+      "url": "https://mcp.figma.com/mcp",
+      "auth": "oauth",
+      "tools": [
+        "get_code",
+        "get_variable_defs",
+        "get_screenshot"
+      ],
+      "risk": "medium",
+      "docs": "https://help.figma.com/hc/en-us/articles/32132100833559",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "2026-12-03 探测返回 401，说明端点活着但需要 OAuth 登录；首次调用会弹授权。"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "vendor": "MCP 官方参考实现",
+      "category": "pm",
+      "summary": "读频道、发消息、回线程，把团队沟通记录变成 Agent 的上下文来源。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-slack"
+      ],
+      "envVars": {
+        "SLACK_BOT_TOKEN": "{{SLACK_BOT_TOKEN}}",
+        "SLACK_TEAM_ID": "{{SLACK_TEAM_ID}}"
+      },
+      "env": [
+        {
+          "name": "SLACK_BOT_TOKEN",
+          "required": true,
+          "hint": "xoxb- 开头的 Bot Token，别用 user token",
+          "url": "https://api.slack.com/apps"
+        },
+        {
+          "name": "SLACK_TEAM_ID",
+          "required": true,
+          "hint": "工作区 ID（T 开头）"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "slack_list_channels",
+        "slack_post_message",
+        "slack_reply_to_thread"
+      ],
+      "risk": "medium",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/slack",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @modelcontextprotocol/server-slack 2025.4.25 已确认存在。发消息是有外部影响的动作，建议只给读权限或配 alwaysAllow 白名单。"
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "vendor": "Stripe",
+      "category": "biz",
+      "summary": "查余额、客户、订单、退款，把账务查询变成对话而不是翻后台。",
+      "transport": "http",
+      "url": "https://mcp.stripe.com",
+      "auth": "oauth",
+      "tools": [
+        "retrieve_balance",
+        "list_customers",
+        "list_payment_intents"
+      ],
+      "risk": "high",
+      "docs": "https://docs.stripe.com/mcp",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "2026-12-03 探测返回 401（需 OAuth）。碰真金白银，别开写操作，先用 test mode。"
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "vendor": "Supabase",
+      "category": "dev",
+      "summary": "读表结构、查数据、跑迁移，后端 schema 问题不用来回切窗口。",
+      "transport": "http",
+      "url": "https://mcp.supabase.com/mcp",
+      "auth": "oauth",
+      "tools": [
+        "list_tables",
+        "execute_sql",
+        "apply_migration",
+        "list_migrations"
+      ],
+      "risk": "high",
+      "docs": "https://supabase.com/docs/guides/getting-started/mcp",
+      "license": "商业服务",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "2026-12-03 探测返回 401（需 OAuth）。execute_sql / apply_migration 能改生产库，务必只连开发项目。"
+    },
+    {
+      "id": "cloudflare-docs",
+      "name": "Cloudflare Docs",
+      "vendor": "Cloudflare",
+      "category": "devops",
+      "summary": "直接检索引擎最新的 Workers / Pages / R2 / D1 文档，避免拿旧版 API 写代码。",
+      "transport": "http",
+      "url": "https://docs.mcp.cloudflare.com/mcp",
+      "auth": "none",
+      "tools": [
+        "search_cloudflare_documentation"
+      ],
+      "risk": "low",
+      "docs": "https://developers.cloudflare.com/agents/model-context-protocol/",
+      "license": "商业服务",
+      "verified": "smoke",
+      "checkedAt": "2026-12-03",
+      "notes": "纯文档检索，不碰你的账号。2026-12-03 本机 initialize 返回 200（SSE 帧）。"
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "vendor": "MCP 官方参考实现",
+      "category": "data",
+      "summary": "只读查询 Postgres：表结构、执行 SQL、看执行计划，排查数据问题最直接的一条路。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "{{DATABASE_URL}}"
+      ],
+      "env": [
+        {
+          "name": "DATABASE_URL",
+          "required": true,
+          "hint": "postgresql://user:pass@host:5432/db —— 强烈建议用只读账号"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "query"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/postgres",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @modelcontextprotocol/server-postgres 0.6.2 已确认存在。用它的一定要建只读账号，不要拿主库连接串去试。"
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "vendor": "MCP 官方参考实现",
+      "category": "data",
+      "summary": "在本地 sqlite 文件上读写查询，适合让 Agent 自己维护一个小型数据集。",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-server-sqlite",
+        "--db-path",
+        "{{DB_PATH}}"
+      ],
+      "env": [
+        {
+          "name": "DB_PATH",
+          "required": true,
+          "hint": "数据库文件绝对路径，例如 /home/me/work/data.db"
+        }
+      ],
+      "auth": "none",
+      "tools": [
+        "read_query",
+        "write_query",
+        "list_tables"
+      ],
+      "risk": "medium",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/sqlite",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "需要本机有 uv（uvx）。write_query 真会改文件，接入前先想好给它哪个库。"
+    },
+    {
+      "id": "mcp-remote",
+      "name": "mcp-remote",
+      "vendor": "Cloudflare",
+      "category": "dev",
+      "summary": "把远程 HTTP/SSE 服务器桥接成本地 stdio —— 给只会说 stdio 的客户端用。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "{{MCP_URL}}"
+      ],
+      "env": [
+        {
+          "name": "MCP_URL",
+          "required": true,
+          "hint": "要桥接的远程 MCP 端点，例如 https://mcp.deepwiki.com/mcp"
+        }
+      ],
+      "auth": "none",
+      "tools": [
+        "（透传远端工具）"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/cloudflare/mcp-server-cloudflare/tree/main/packages/mcp-remote",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm mcp-remote 0.17.2 已确认存在。Qoder 本身支持 http，一般用不上；迁移到 Cursor 旧版或别的客户端时才需要。"
+    },
+    {
+      "id": "everything",
+      "name": "Everything（自检用）",
+      "vendor": "MCP 官方参考实现",
+      "category": "dev",
+      "summary": "官方测试服务器：接完新客户端不知道是客户端坏了还是服务器坏了，先用它验一遍。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-everything"
+      ],
+      "auth": "none",
+      "tools": [
+        "echo",
+        "add",
+        "longTask",
+        "printEnv"
+      ],
+      "risk": "low",
+      "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/everything",
+      "license": "MIT",
+      "verified": "listed",
+      "checkedAt": "2026-12-03",
+      "notes": "npm @modelcontextprotocol/server-everything 2.4.0 已确认存在。只做诊断，别长期开着。"
+    }
+  ]
+}

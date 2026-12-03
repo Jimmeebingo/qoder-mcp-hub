@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 2 * * 1' # 每周一 02:00 UTC 全量体检
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 校验目录字段
+        run: node bin/qmcp.mjs validate
+
+      - name: 跑冒烟测试
+        run: node test/smoke.mjs
+
+      - name: README 是否与 catalog 同步
+        run: node scripts/render-readme.mjs --check
+
+  health:
+    # 只有周更定时任务才跑；结果自动提交回 main
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 全量体检
+        run: node bin/qmcp.mjs health --write
+        continue-on-error: true
+
+      - name: 重新生成体检区块
+        run: node scripts/render-readme.mjs
+
+      - name: 提交体检结果
+        run: |
+          git config user.name "qmcp-health-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/health.json README.md
+          git diff --cached --quiet || git commit -m "chore(health): 每周自动体检"
+          git push

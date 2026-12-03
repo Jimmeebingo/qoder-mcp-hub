@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-03T09:16:38.445Z",
+  "summary": {
+    "ok": 4,
+    "fail": 0,
+    "skipped": 0,
+    "total": 4
+  },
+  "entries": {
+    "context7": {
+      "id": "context7",
+      "status": "ok",
+      "at": "2026-12-03T09:16:33.805Z",
+      "ms": 1709,
+      "tools": [],
+      "note": "HTTP 200 · 1433 bytes"
+    },
+    "deepwiki": {
+      "id": "deepwiki",
+      "status": "ok",
+      "at": "2026-12-03T09:16:35.515Z",
+      "ms": 1211,
+      "tools": [],
+      "note": "HTTP 200 · 4083 bytes"
+    },
+    "grep-app": {
+      "id": "grep-app",
+      "status": "ok",
+      "at": "2026-12-03T09:16:36.726Z",
+      "ms": 498,
+      "tools": [],
+      "note": "HTTP 200 · 209 bytes"
+    },
+    "cloudflare-docs": {
+      "id": "cloudflare-docs",
+      "status": "ok",
+      "at": "2026-12-03T09:16:37.224Z",
+      "ms": 1221,
+      "tools": [],
+      "note": "HTTP 200 · 223 bytes"
+    }
+  }
+}

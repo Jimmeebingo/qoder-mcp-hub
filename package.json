@@ -1,0 +1,35 @@
+{
+  "name": "qoder-mcp-hub",
+  "version": "0.2.0",
+  "description": "Qoder / QBot 的 MCP 目录与一键接入工具：qmcp list | show | add | doctor",
+  "type": "module",
+  "bin": {
+    "qmcp": "bin/qmcp.mjs",
+    "qoder-mcp-hub": "bin/qmcp.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs",
+    "validate": "node bin/qmcp.mjs validate",
+    "render": "node scripts/render-readme.mjs",
+    "check": "node bin/qmcp.mjs validate && node test/smoke.mjs && node scripts/render-readme.mjs --check"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "catalog",
+    "scripts",
+    "README.md"
+  ],
+  "keywords": [
+    "qoder",
+    "qbot",
+    "mcp",
+    "model-context-protocol",
+    "awesome",
+    "ai-agent"
+  ],
+  "license": "MIT"
+}
