@@ -22,7 +22,7 @@ Grok Bot 的「插件市场」本质上是继承 Cursor 的连接器目录，Cur
 ## 30 秒上手
 
 ```bash
-git clone https://github.com/<你的账号>/qoder-mcp-hub
+git clone https://github.com/Jimmeebingo/qoder-mcp-hub
 cd qoder-mcp-hub
 
 node bin/qmcp.mjs list                          # 看目录
