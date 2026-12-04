@@ -210,7 +210,15 @@ async function main() {
     const json = JSON.stringify({ mcpServers }, null, 2) + '\n';
     if (args.flags.out) {
       const p = resolve(String(args.flags.out));
-      writeFileSync(p, json, 'utf8');
+      try {
+        // 排他创建，避免覆盖已有客户端配置（也拒绝已存在的符号链接）。
+        writeFileSync(p, json, { encoding: 'utf8', flag: 'wx' });
+      } catch (err) {
+        if (err.code === 'EEXIST') {
+          throw new UsageError(`导出路径已存在，拒绝覆盖：${p}。请导出到新文件后手动合并。`);
+        }
+        throw err;
+      }
       console.log(C.green(`✓ 导出 ${count} 条 → ${p}（target=${target}）`));
     } else {
       process.stdout.write(json);

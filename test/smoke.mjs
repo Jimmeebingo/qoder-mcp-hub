@@ -2,6 +2,7 @@
 // qmcp 的冒烟测试：不需要网络，除 doctor 外全部在进程内跑。
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { createInterface } from 'node:readline';
@@ -200,6 +201,27 @@ await ok('export：cursor 去掉 type，qoder 保留', () => {
   const p = exportEntry(get('playwright'), {}, 'claude');
   assert.equal(p.cfg.command, 'npx');
   assert.ok(!('type' in p.cfg), 'stdio 不该有 type');
+});
+
+await ok('export：拒绝覆盖已有文件，保留全部原配置', () => {
+  const out = join(tmp, 'existing-mcp.json');
+  const original = JSON.stringify({ mcpServers: { existing: { command: 'keep-me' } }, theme: 'dark' });
+  writeFileSync(out, original);
+  const r = spawnSync(process.execPath, [
+    join(ROOT, 'bin', 'qmcp.mjs'), 'export', '--target', 'cursor', '--ids', 'context7', '--out', out,
+  ], { encoding: 'utf8' });
+  assert.equal(readFileSync(out, 'utf8'), original, '导出不应覆盖已有服务器或其他设置');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /已存在.*拒绝覆盖/);
+});
+
+await ok('export：新路径仍可生成完整 JSON', () => {
+  const out = join(tmp, 'new-mcp.json');
+  const r = spawnSync(process.execPath, [
+    join(ROOT, 'bin', 'qmcp.mjs'), 'export', '--target', 'cursor', '--ids', 'context7', '--out', out,
+  ], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).mcpServers.context7.url, get('context7').url);
 });
 
 await ok('export：grok 把 {{VAR}} 换成 ${VAR}', () => {
