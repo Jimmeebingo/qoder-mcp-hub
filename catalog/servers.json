@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-04",
   "note": "本文件是唯一事实来源。README 表格由 scripts/render-readme.mjs 生成，不要手改表格。",
   "verifiedLegend": {
     "qoder": "在 Qoder / QBot 里真实调用工具成功（附会话截图或 issue 链接）",
@@ -902,6 +902,265 @@
       "verified": "listed",
       "checkedAt": "2026-12-03",
       "notes": "npm @modelcontextprotocol/server-everything 2.4.0 已确认存在。只做诊断，别长期开着。"
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB MCP",
+      "vendor": "MongoDB",
+      "category": "data",
+      "summary": "查询 MongoDB 集合、聚合数据与查看索引，辅助排查 schema 和查询性能。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mongodb-mcp-server@3.4.0",
+        "--readOnly"
+      ],
+      "envVars": {
+        "MDB_MCP_CONNECTION_STRING": "{{MDB_MCP_CONNECTION_STRING}}"
+      },
+      "env": [
+        {
+          "name": "MDB_MCP_CONNECTION_STRING",
+          "required": true,
+          "hint": "MongoDB 连接串，使用开发库和只读账号"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "find",
+        "aggregate",
+        "list-collections",
+        "collection-indexes"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/mongodb-js/mongodb-mcp-server",
+      "license": "Apache-2.0",
+      "notes": "npm mongodb-mcp-server@3.4.0 返回 200；需要 Node ^20.19.0、^22.13.0 或 >=24。连接串经环境变量传入；保留 --readOnly，export 仍可能将查询结果写到本地导出目录。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "redis",
+      "name": "Redis（归档参考实现）",
+      "vendor": "MCP 参考实现（已归档）",
+      "category": "data",
+      "summary": "读取和写入 Redis 键值、按模式列键，辅助缓存数据排查。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-redis@2025.4.25",
+        "{{REDIS_URL}}"
+      ],
+      "env": [
+        {
+          "name": "REDIS_URL",
+          "required": true,
+          "hint": "Redis 连接地址，使用开发实例和受限 ACL 账号"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "get",
+        "set",
+        "delete",
+        "list"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/redis",
+      "license": "MIT",
+      "notes": "npm 2025.4.25 存在，但标为 Package no longer supported，源码已归档。set/delete 会修改数据；连接地址作为进程参数可见，避免在 URL 内嵌生产密码。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "ssh",
+      "name": "SSH Manager",
+      "vendor": "bvisible",
+      "category": "devops",
+      "summary": "经 SSH 检查服务器、执行命令与传输文件，辅助部署和故障排查。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-ssh-manager@4.4.6"
+      ],
+      "envVars": {
+        "SSH_CONFIG_PATH": "{{SSH_CONFIG_PATH}}"
+      },
+      "env": [
+        {
+          "name": "SSH_CONFIG_PATH",
+          "required": true,
+          "hint": "预先创建的 SSH Manager TOML 配置文件绝对路径"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "ssh_list_servers",
+        "ssh_execute",
+        "ssh_upload",
+        "ssh_download"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/bvisible/mcp-ssh-manager",
+      "license": "MIT",
+      "notes": "npm 4.4.6 存在。先在 TOML 为目标设 readonly 或 restricted；默认 unrestricted 且审批默认关闭，不能把接入当作只读授权。rsync 密码认证另需 sshpass。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "atlassian",
+      "name": "Atlassian MCP",
+      "vendor": "Atlassian",
+      "category": "pm",
+      "summary": "读取 Jira 需求和 Confluence 技术文档，关联 Bitbucket 仓库工作流。",
+      "transport": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "auth": "oauth",
+      "tools": [
+        "discover",
+        "executeRead",
+        "executeWrite"
+      ],
+      "risk": "high",
+      "docs": "https://atlassian.github.io/atlassian-mcp-server/",
+      "license": "商业服务",
+      "notes": "2026-12-04 initialize 返回 401，未登录。官方已弃用 /v1/sse，新接入使用 /v2/mcp；工具依权限动态发现，Bitbucket 工作区须关联组织，部分查询消耗 Rovo credits。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab MCP",
+      "vendor": "GitLab",
+      "category": "dev",
+      "summary": "读取 GitLab 文件、MR 和 CI 状态，将代码审查与仓库工作衔接起来。",
+      "transport": "http",
+      "url": "https://gitlab.com/api/v4/mcp",
+      "auth": "oauth",
+      "tools": [
+        "get_project",
+        "get_merge_request",
+        "get_repository_file"
+      ],
+      "risk": "high",
+      "docs": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/",
+      "license": "商业服务",
+      "notes": "2026-12-04 initialize 返回 401，未登录。组或实例管理员须启用 MCP；OAuth 需 mcp scope，传统 PAT、项目或组 token 不受支持；工具集受账号权限限制。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse MCP",
+      "vendor": "ClickHouse",
+      "category": "data",
+      "summary": "列出 ClickHouse 数据库和表、执行分析查询，辅助验证 SQL 与定位数据问题。",
+      "transport": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--with",
+        "mcp-clickhouse",
+        "--python",
+        "3.12",
+        "mcp-clickhouse"
+      ],
+      "envVars": {
+        "CLICKHOUSE_HOST": "{{CLICKHOUSE_HOST}}",
+        "CLICKHOUSE_USER": "{{CLICKHOUSE_USER}}",
+        "CLICKHOUSE_PASSWORD": "{{CLICKHOUSE_PASSWORD}}",
+        "CLICKHOUSE_SECURE": "true",
+        "CLICKHOUSE_VERIFY": "true",
+        "CLICKHOUSE_ALLOW_WRITE_ACCESS": "false"
+      },
+      "env": [
+        {
+          "name": "CLICKHOUSE_HOST",
+          "required": true,
+          "hint": "ClickHouse 数据库域名"
+        },
+        {
+          "name": "CLICKHOUSE_USER",
+          "required": true,
+          "hint": "只读数据库用户名"
+        },
+        {
+          "name": "CLICKHOUSE_PASSWORD",
+          "required": true,
+          "hint": "数据库密码，交给进程环境变量"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "list_databases",
+        "list_tables",
+        "run_query"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/ClickHouse/mcp-clickhouse",
+      "license": "Apache-2.0",
+      "notes": "官方 README 提供 uv run --with mcp-clickhouse --python 3.12 启动方式和这三个工具名。默认走 HTTPS HTTP 接口 8443；9000/9440 是原生协议端口，不能填。用只读数据库账号限制查询权限。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "circleci",
+      "name": "CircleCI MCP",
+      "vendor": "CircleCI",
+      "category": "devops",
+      "summary": "查看 CircleCI 运行、失败测试和 job 日志，辅助修复 CI 并重跑工作流。",
+      "transport": "http",
+      "url": "https://mcp.circleci.com/v1/mcp",
+      "auth": "oauth",
+      "tools": [
+        "list_runs",
+        "get_job",
+        "get_job_logs"
+      ],
+      "risk": "high",
+      "docs": "https://circleci.com/docs/guides/toolkit/circleci-mcp-overview/",
+      "license": "商业服务",
+      "notes": "2026-12-04 initialize 返回 401，未登录。使用官方托管 HTTP 端点；旧 npm 本地服务器已弃用。重跑工作流会使用构建额度，并可能再次执行部署步骤，先核对目标工作流。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes MCP",
+      "vendor": "containers 项目",
+      "category": "devops",
+      "summary": "列 Pod、读取日志与查看集群资源，辅助排查 Kubernetes 和 OpenShift 工作负载。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "kubernetes-mcp-server@0.1.3"
+      ],
+      "envVars": {
+        "KUBECONFIG": "{{KUBECONFIG}}"
+      },
+      "env": [
+        {
+          "name": "KUBECONFIG",
+          "required": true,
+          "hint": "专用 kubeconfig 文件路径，绑定受限 Kubernetes RBAC 身份"
+        }
+      ],
+      "auth": "apikey",
+      "tools": [
+        "pods_list",
+        "pods_log",
+        "resources_get"
+      ],
+      "risk": "high",
+      "docs": "https://github.com/containers/kubernetes-mcp-server",
+      "license": "Apache-2.0",
+      "notes": "npm kubernetes-mcp-server@0.1.3 返回 200，官方 README 提供 npx 配置。显式指定专用 kubeconfig，避免继承当前生产 context；read_only 仅是辅助限制，集群权限由 Kubernetes RBAC 约束。",
+      "verified": "listed",
+      "checkedAt": "2026-12-04"
     }
   ]
 }

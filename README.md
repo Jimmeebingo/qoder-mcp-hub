@@ -59,7 +59,7 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 ## 目录
 
 <!-- BEGIN:CATALOG -->
-已收录 **30** 条（目录更新于 2026-12-03）。 🟢 实机验证 · 🟡 本地握手通过 · ⚪ 官方文档在列待实测
+已收录 **38** 条（目录更新于 2026-12-04）。 🟢 实机验证 · 🟡 本地握手通过 · ⚪ 官方文档在列待实测
 
 #### 文档与检索
 
@@ -103,6 +103,7 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 | ⚪ | **[Everything（自检用）](https://github.com/modelcontextprotocol/servers/tree/main/src/everything)**<br>`everything` | 本地 stdio | — | 官方测试服务器：接完新客户端不知道是客户端坏了还是服务器坏了，先用它验一遍。 |
 | ⚪ | **[Git](https://github.com/modelcontextprotocol/servers/tree/main/src/git)**<br>`git` | 本地 stdio | — | status / diff / log / commit / branch 这些高频 git 动作，省掉模型反复拼命令。 |
 | ⚪ | **[GitHub MCP](https://github.com/github/github-mcp-server)**<br>`github` | 远程 HTTP | `GITHUB_PAT` | 仓库、Issue、PR、Actions 一套打通，做 PR 审查或让子 Agent 自己提 PR 时必备。 |
+| ⚪ | **[GitLab MCP](https://docs.gitlab.com/user/model_context_protocol/mcp_server/)**<br>`gitlab` | 远程 HTTP | OAuth 登录 | 读取 GitLab 文件、MR 和 CI 状态，将代码审查与仓库工作衔接起来。 |
 | ⚪ | **[mcp-remote](https://github.com/cloudflare/mcp-server-cloudflare/tree/main/packages/mcp-remote)**<br>`mcp-remote` | 本地 stdio | `MCP_URL` | 把远程 HTTP/SSE 服务器桥接成本地 stdio —— 给只会说 stdio 的客户端用。 |
 | ⚪ | **[Supabase](https://supabase.com/docs/guides/getting-started/mcp)**<br>`supabase` | 远程 HTTP | OAuth 登录 | 读表结构、查数据、跑迁移，后端 schema 问题不用来回切窗口。 |
 
@@ -110,6 +111,7 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 
 | | MCP 服务器 | 传输 | 需要 | 一句话 |
 | --- | --- | --- | --- | --- |
+| ⚪ | **[Atlassian MCP](https://atlassian.github.io/atlassian-mcp-server/)**<br>`atlassian` | 远程 HTTP | OAuth 登录 | 读取 Jira 需求和 Confluence 技术文档，关联 Bitbucket 仓库工作流。 |
 | ⚪ | **[Linear](https://linear.app/docs/mcp)**<br>`linear` | 远程 HTTP | OAuth 登录 | 把 issue、项目、周期读进上下文，让 Agent 按真实任务队列干活而不是你口述。 |
 | ⚪ | **[Notion](https://developers.notion.com/docs/mcp)**<br>`notion` | 远程 HTTP | OAuth 登录 | 读写 Notion 页面与数据库，把团队 wiki 变成 Agent 的可查资料库。 |
 | ⚪ | **[Slack](https://github.com/modelcontextprotocol/servers/tree/main/src/slack)**<br>`slack` | 本地 stdio | `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` | 读频道、发消息、回线程，把团队沟通记录变成 Agent 的上下文来源。 |
@@ -118,14 +120,20 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 
 | | MCP 服务器 | 传输 | 需要 | 一句话 |
 | --- | --- | --- | --- | --- |
+| ⚪ | **[CircleCI MCP](https://circleci.com/docs/guides/toolkit/circleci-mcp-overview/)**<br>`circleci` | 远程 HTTP | OAuth 登录 | 查看 CircleCI 运行、失败测试和 job 日志，辅助修复 CI 并重跑工作流。 |
 | 🟡 | **[Cloudflare Docs](https://developers.cloudflare.com/agents/model-context-protocol/)**<br>`cloudflare-docs` | 远程 HTTP | — | 直接检索引擎最新的 Workers / Pages / R2 / D1 文档，避免拿旧版 API 写代码。 |
+| ⚪ | **[Kubernetes MCP](https://github.com/containers/kubernetes-mcp-server)**<br>`kubernetes` | 本地 stdio | `KUBECONFIG` | 列 Pod、读取日志与查看集群资源，辅助排查 Kubernetes 和 OpenShift 工作负载。 |
 | ⚪ | **[Sentry](https://docs.sentry.io/product/sentry-mcp/)**<br>`sentry` | 远程 HTTP | OAuth 登录 | 把线上报错的堆栈、影响面、关联 Issue 拉进上下文，修 bug 从「猜」变成「看」。 |
+| ⚪ | **[SSH Manager](https://github.com/bvisible/mcp-ssh-manager)**<br>`ssh` | 本地 stdio | `SSH_CONFIG_PATH` | 经 SSH 检查服务器、执行命令与传输文件，辅助部署和故障排查。 |
 
 #### 数据与存储
 
 | | MCP 服务器 | 传输 | 需要 | 一句话 |
 | --- | --- | --- | --- | --- |
+| ⚪ | **[ClickHouse MCP](https://github.com/ClickHouse/mcp-clickhouse)**<br>`clickhouse` | 本地 stdio | `CLICKHOUSE_HOST` + `CLICKHOUSE_USER` + `CLICKHOUSE_PASSWORD` | 列出 ClickHouse 数据库和表、执行分析查询，辅助验证 SQL 与定位数据问题。 |
+| ⚪ | **[MongoDB MCP](https://github.com/mongodb-js/mongodb-mcp-server)**<br>`mongodb` | 本地 stdio | `MDB_MCP_CONNECTION_STRING` | 查询 MongoDB 集合、聚合数据与查看索引，辅助排查 schema 和查询性能。 |
 | ⚪ | **[PostgreSQL](https://github.com/modelcontextprotocol/servers/tree/main/src/postgres)**<br>`postgres` | 本地 stdio | `DATABASE_URL` | 只读查询 Postgres：表结构、执行 SQL、看执行计划，排查数据问题最直接的一条路。 |
+| ⚪ | **[Redis（归档参考实现）](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/redis)**<br>`redis` | 本地 stdio | `REDIS_URL` | 读取和写入 Redis 键值、按模式列键，辅助缓存数据排查。 |
 | ⚪ | **[SQLite](https://github.com/modelcontextprotocol/servers/tree/main/src/sqlite)**<br>`sqlite` | 本地 stdio | `DB_PATH` | 在本地 sqlite 文件上读写查询，适合让 Agent 自己维护一个小型数据集。 |
 
 #### 设计与前端
@@ -168,7 +176,7 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 | **Stripe**<br>`stripe` | 远程 | ➖ 待登录 | — | OAuth | 需 OAuth 登录 |
 | **Supabase**<br>`supabase` | 远程 | ➖ 待登录 | — | OAuth | 需 OAuth 登录 |
 
-其余 18 条是本地 stdio 服务器，不在本表的体检范围——它们在各自的机器上用 `qmcp doctor <id>` 单条验证。
+其余 26 条是本地 stdio 服务器，不在本表的体检范围——它们在各自的机器上用 `qmcp doctor <id>` 单条验证。
 <!-- END:HEALTH -->
 
 

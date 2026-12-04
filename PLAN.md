@@ -55,7 +55,7 @@ v1.0 = 下面五件全部成立，缺一条都不算完成：
 | --- | --- | --- | --- |
 | **M1** | 目录 + CLI（list/show/add/doctor/validate）+ 合并备份 + CI + 测试 | `node bin/qmcp.mjs validate` 通过；`node test/smoke.mjs` 全绿 | ✅ 已完成 |
 | **M2**（本次） | `health` 全量体检 + `export` 多端导出 + health.json + 周更 CI + README 体检区块 | 见 §9 验收清单 V1–V8 | 🔄 进行中 |
-| **M3** | 条目扩到 30–50；把能跑的全部提成 🟡；npm 首发 `0.2.0` | 目录 ≥30 条且 ≥60% 有 health 记录 | 🔄 条目已达 30 条；npm 发布由 Codex 负责 |
+| **M3** | 条目扩到 30–50；把能跑的全部提成 🟡；npm 首发 `0.2.0` | 目录 ≥30 条且 ≥60% 有 health 记录 | 🔄 条目已达 38 条；npm 发布由用户负责 |
 | **M4** | Grok Bot / Cursor 迁移专题 + 多端 profile 打磨 + 社区 PR 模板 | 至少 3 个外部 PR 合并 | ⬜ 待办 |
 
 **技术路径的核心判断**：这个项目 90% 的价值来自**数据与可信度**，不是代码量。
