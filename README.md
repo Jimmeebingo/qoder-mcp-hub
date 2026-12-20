@@ -1,23 +1,21 @@
 # Qoder MCP Hub
 
-> Qoder / QBot 缺的那层「MCP 商店」：一个说人话的目录 + 一条命令接入 + 一次真实握手。
+> 面向 Qoder CLI 的 MCP 配置目录：查配置、安装前试连，也能把同一个服务导出给其他客户端。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-blue.svg)](package.json)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Grok Bot 的「插件市场」本质上是继承 Cursor 的连接器目录，Cursor 有自己的插件市场；
-而 Qoder（包括它云端常驻的 QBot 云电脑）今天只给了你一个 `mcpServers` 字段。
+Qoder 已有[官方插件市场](https://docs.qoder.com/extensions/plugins#plugin-marketplace)。只在 Qoder 里用、且市场里已有所需插件时，直接从市场安装更方便。
+当你要接入市场外的 MCP，或要在 Qoder CLI 和 Cursor 等客户端之间复用同一个服务时，可以用 `qmcp`：
 
-字段是够用的，麻烦在于：**自己找服务器、自己拼 JSON、自己踩传输类型和认证头的坑**。
-这个仓库补的就是这一层：
+- 🔎 **查配置**：查看服务的传输方式、认证要求和配置片段。
+- ⚡ **预览再写入**：`qmcp add <id>` 默认只打印，显式加 `--write` 才写入 Qoder CLI 配置，并在修改现有文件前备份。
+- 🩺 **安装前试连**：`qmcp doctor <id>` 从本机尝试握手，并在服务返回时显示工具列表。这不等于 Qoder 已经成功调用该工具。
+- 🧪 **远程体检**：仓库每周自动检查无需登录的远程条目，结果见下方；需密钥或登录的条目会跳过。
+- 📦 **多端导出**：`qmcp targets` 列出所支持的配置格式，同一条目无需为不同客户端重新手写。
 
-- 🔎 **目录**：每条都写成 Qoder 形态的配置（`type` / `headers` / 作用域），不是从 Claude Desktop 版复制过来的残次品。
-- ⚡ **一键**：`qmcp add <id>` 打印配置片段，加 `--write` 才落盘；默认 dry-run，写入前自动备份。
-- 🩺 **实测**：`qmcp doctor <id>` 先在本地跑一次 MCP 握手、列出真实工具名，再决定要不要加。
-  （一个握手不回应的服务器能把整轮 Agent 卡住，这条比"看起来很酷"重要。）
-- 🧪 **会自己体检**：`qmcp health` 全量探活，结果写进 `catalog/health.json`；CI 每周跑一次，坏掉的条目在 README 上标红。
-- 📦 **多端复用**：`qmcp export --target cursor|claude|qoder|grok`，同一份目录导出四个客户端的配置。
+本工具输出的是客户端配置，不是 QBot 云端安装器。QBot 的「应用连接」以[官方支持的连接器](https://docs.qoder.com/zh/qoder/qbot-cloud-computer)为准。
 
 ## 30 秒上手
 
@@ -33,15 +31,20 @@ npx qoder-mcp-hub add  scrapeless --set SCRAPELESS_API_KEY=sk-xxxx --write
 
 写入后在 Qoder 会话里执行 `/mcp reload`（或重启 CLI）。
 
-顺手能做的两件事：
+### 示例：把同一个文档检索 MCP 配给 Qoder 和 Cursor
+
+以目录中的 Cloudflare Docs（`cloudflare-docs`，无需密钥）为例：
 
 ```bash
-node bin/qmcp.mjs health                                  # 全量体检，写 catalog/health.json
-node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目录给 Cursor
+npx qoder-mcp-hub doctor cloudflare-docs
+npx qoder-mcp-hub export --target qoder --ids cloudflare-docs
+npx qoder-mcp-hub export --target cursor --ids cloudflare-docs
 ```
 
-**不想跑脚本？** `qmcp show <id>` 打印的 JSON 直接贴进 `~/.qoder/settings.json` 的 `mcpServers` 下也一样能用。
-本仓库的脚本永远只做两件事：拼 JSON、合并 JSON。不装依赖、不联网、不执行任何第三方代码。
+两条导出命令只打印 JSON，不写文件。分别把输出中的 `mcpServers.cloudflare-docs` 条目合并到 Qoder 的
+`~/.qoder/settings.json` 和 Cursor 项目的 `.cursor/mcp.json`；保留文件里已有的其他设置，不要整份覆盖。
+Qoder 写入后可用 `/mcp reload` 重新加载。要确认接入成功，请分别在客户端里明确让它使用这个 MCP
+查询 Cloudflare Workers 文档，并查看实际工具调用记录；仅凭模型答出了问题不能算通过。
 
 ## 为什么不是又一个 awesome-mcp
 
@@ -196,12 +199,12 @@ node bin/qmcp.mjs export --target cursor --out .cursor/mcp.json   # 同一份目
 ## 多端：一份目录，八个客户端
 
 `qmcp export --target <id>` 把同一条目翻译成对应客户端的配置形态，`qmcp targets` 列全部目标端。
-内容（哪 30 个值得装、现在还活不活着）只有一份，各端的差异只是序列化——所以加一个客户端 = 在
-[`lib/targets.mjs`](lib/targets.mjs) 加一行数据，不用改代码。
+目录只有一份，各端按自己的配置格式导出。新增导出目标可从
+[`lib/targets.mjs`](lib/targets.mjs) 的目标端定义入手。
 
 | 目标端 | `--target` | 配置文件 | 与 Qoder 的差异 |
 | --- | --- | --- | --- |
-| Qoder / QBot | `qoder` | `~/.qoder/settings.json`（或项目 `.qoder/`） | 基准形态：**远程必须写 `type`** |
+| Qoder CLI | `qoder` | `~/.qoder/settings.json`（或项目 `.qoder/`） | 基准形态：**远程必须写 `type`** |
 | TRAE / TRAE 宝 | `trae` | 项目 `.trae/mcp.json`（需开「项目级 MCP」）/ 设置 → MCP | 无 `type`、无 `cwd`；**`command` 不能含空格**；变量仅 `${workspaceFolder}` |
 | Grok Bot | `grok` | 团队插件 `mcp.json` | 密钥写成 `${VAR}` 占位，管理员后台填 |
 | Cursor | `cursor` | `~/.cursor/mcp.json`（或项目 `.cursor/`） | 无 `type` |
@@ -256,7 +259,7 @@ qoder mcp remove my-server
 
 ## 安全边界
 
-- 本仓库的脚本**不执行**目录里的任何服务器代码；`doctor` 只做一次 MCP 握手然后断开。
+- `show` 和不带 `--write` 的 `add` 只预览配置。`doctor` 会主动连接远程服务；检查 stdio 条目时会启动本地配置中的服务器命令。请先核对来源和命令，只检查你信任的条目。
 - `add` 默认 dry-run；`--write` 前会解析现有 `settings.json`，解析失败就退出，绝不做"尽力修补"，并留下 `.bak-时间戳`。
 - 目录里的条目来自第三方，**收录 ≠ 背书**。接入前请自己看对方的文档和权限范围。
 - 详见 [SECURITY.md](SECURITY.md)。
