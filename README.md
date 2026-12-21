@@ -162,14 +162,14 @@ Qoder 写入后可用 `/mcp reload` 重新加载。要确认接入成功，请�
 它只记录**探活结果**，不会改动人工判定的验证等级——机器说"活着"和"值得用"是两回事。
 
 <!-- BEGIN:HEALTH -->
-最近一次体检（远程条目）：**2026-12-14 17:10** — ✅ 通过 4 · ❌ 失败 0 · ➖ 需登录/密钥跳过 11（探了 15 条）
+最近一次体检（远程条目）：**2026-12-21 08:41** — ✅ 通过 4 · ❌ 失败 0 · ➖ 需登录/密钥跳过 11（探了 15 条）
 
 | MCP 服务器 | 传输 | 状态 | 响应 | 认证 | 说明 |
 | --- | --- | --- | --- | --- | --- |
-| **Cloudflare Docs**<br>`cloudflare-docs` | 远程 | ✅ 通过 | 97ms | 免认证 | HTTP 200 · 223 bytes |
-| **Context7**<br>`context7` | 远程 | ✅ 通过 | 206ms | 免认证 | HTTP 200 · 2511 bytes |
-| **grep.app**<br>`grep-app` | 远程 | ✅ 通过 | 225ms | 免认证 | HTTP 200 · 209 bytes |
-| **DeepWiki**<br>`deepwiki` | 远程 | ✅ 通过 | 419ms | 免认证 | HTTP 200 · 4083 bytes |
+| **Cloudflare Docs**<br>`cloudflare-docs` | 远程 | ✅ 通过 | 64ms | 免认证 | HTTP 200 · 223 bytes |
+| **grep.app**<br>`grep-app` | 远程 | ✅ 通过 | 216ms | 免认证 | HTTP 200 · 209 bytes |
+| **DeepWiki**<br>`deepwiki` | 远程 | ✅ 通过 | 235ms | 免认证 | HTTP 200 · 4083 bytes |
+| **Context7**<br>`context7` | 远程 | ✅ 通过 | 316ms | 免认证 | HTTP 200 · 2512 bytes |
 | **Scrapeless**<br>`scrapeless` | 远程 | ➖ 待登录 | — | API Key | 需填 API Key / Token |
 | **GitHub MCP**<br>`github` | 远程 | ➖ 待登录 | — | API Key | 需填 API Key / Token |
 | **Linear**<br>`linear` | 远程 | ➖ 待登录 | — | OAuth | 需 OAuth 登录 |

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14T17:10:40.370Z",
+  "updatedAt": "2026-12-21T08:41:51.655Z",
   "scope": "remote",
   "summary": {
     "ok": 4,
@@ -12,54 +12,54 @@
     "context7": {
       "id": "context7",
       "status": "ok",
-      "at": "2026-12-14T17:10:39.422Z",
-      "ms": 206,
+      "at": "2026-12-21T08:41:50.823Z",
+      "ms": 316,
       "tools": [],
-      "note": "HTTP 200 · 2511 bytes"
+      "note": "HTTP 200 · 2512 bytes"
     },
     "scrapeless": {
       "id": "scrapeless",
       "status": "skipped",
       "reason": "need credentials",
-      "at": "2026-12-14T17:10:39.629Z"
+      "at": "2026-12-21T08:41:51.139Z"
     },
     "github": {
       "id": "github",
       "status": "skipped",
       "reason": "need credentials",
-      "at": "2026-12-14T17:10:39.629Z"
+      "at": "2026-12-21T08:41:51.139Z"
     },
     "linear": {
       "id": "linear",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:39.629Z"
+      "at": "2026-12-21T08:41:51.139Z"
     },
     "notion": {
       "id": "notion",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:39.629Z"
+      "at": "2026-12-21T08:41:51.139Z"
     },
     "sentry": {
       "id": "sentry",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:39.629Z"
+      "at": "2026-12-21T08:41:51.139Z"
     },
     "deepwiki": {
       "id": "deepwiki",
       "status": "ok",
-      "at": "2026-12-14T17:10:39.629Z",
-      "ms": 419,
+      "at": "2026-12-21T08:41:51.139Z",
+      "ms": 235,
       "tools": [],
       "note": "HTTP 200 · 4083 bytes"
     },
     "grep-app": {
       "id": "grep-app",
       "status": "ok",
-      "at": "2026-12-14T17:10:40.048Z",
-      "ms": 225,
+      "at": "2026-12-21T08:41:51.374Z",
+      "ms": 216,
       "tools": [],
       "note": "HTTP 200 · 209 bytes"
     },
@@ -67,25 +67,25 @@
       "id": "figma",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:40.273Z"
+      "at": "2026-12-21T08:41:51.590Z"
     },
     "stripe": {
       "id": "stripe",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:40.273Z"
+      "at": "2026-12-21T08:41:51.590Z"
     },
     "supabase": {
       "id": "supabase",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:40.273Z"
+      "at": "2026-12-21T08:41:51.590Z"
     },
     "cloudflare-docs": {
       "id": "cloudflare-docs",
       "status": "ok",
-      "at": "2026-12-14T17:10:40.273Z",
-      "ms": 97,
+      "at": "2026-12-21T08:41:51.590Z",
+      "ms": 64,
       "tools": [],
       "note": "HTTP 200 · 223 bytes"
     },
@@ -93,19 +93,19 @@
       "id": "atlassian",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:40.370Z"
+      "at": "2026-12-21T08:41:51.654Z"
     },
     "gitlab": {
       "id": "gitlab",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:40.370Z"
+      "at": "2026-12-21T08:41:51.654Z"
     },
     "circleci": {
       "id": "circleci",
       "status": "skipped",
       "reason": "need oauth login",
-      "at": "2026-12-14T17:10:40.370Z"
+      "at": "2026-12-21T08:41:51.654Z"
     }
   }
 }
